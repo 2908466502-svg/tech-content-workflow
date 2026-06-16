@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>📱 科技数码 AI 内容生产工作流</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --border: #334155;
+    --text: #f1f5f9;
+    --text-dim: #94a3b8;
+    --accent: #38bdf8;
+    --accent2: #a78bfa;
+    --green: #34d399;
+    --orange: #fb923c;
+    --pink: #f472b6;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    padding: 2rem;
+  }
+  .container { max-width: 1200px; margin: 0 auto; }
+
+  /* Header */
+  header {
+    text-align: center;
+    margin-bottom: 3rem;
+    padding: 2rem;
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+  }
+  header h1 { font-size: 2rem; margin-bottom: 0.5rem; }
+  header h1 span { background: linear-gradient(135deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  header p { color: var(--text-dim); font-size: 1.1rem; }
+
+  /* Pipeline */
+  .pipeline { margin-bottom: 3rem; }
+  .pipeline h2 { font-size: 1.3rem; margin-bottom: 1.5rem; color: var(--accent); }
+  .pipeline-grid {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+  .pipeline-step {
+    flex: 1;
+    min-width: 160px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.25rem;
+    text-align: center;
+    transition: transform 0.2s, border-color 0.2s;
+    position: relative;
+  }
+  .pipeline-step:hover { transform: translateY(-2px); border-color: var(--accent); }
+  .pipeline-step .icon { font-size: 2rem; margin-bottom: 0.5rem; }
+  .pipeline-step h3 { font-size: 1rem; margin-bottom: 0.3rem; }
+  .pipeline-step .module { font-size: 0.75rem; color: var(--accent); font-family: monospace; margin-bottom: 0.5rem; }
+  .pipeline-step p { font-size: 0.85rem; color: var(--text-dim); }
+  .pipeline-step .status-dot {
+    display: inline-block;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    margin-right: 4px;
+  }
+  .pipeline-step .status-dot.ready { background: var(--green); }
+  .pipeline-arrow {
+    display: flex;
+    align-items: center;
+    color: var(--text-dim);
+    font-size: 1.5rem;
+    padding: 0 0.25rem;
+    flex-shrink: 0;
+  }
+
+  /* Cards grid */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1rem;
+    margin-bottom: 3rem;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+  }
+  .card h3 { font-size: 1rem; margin-bottom: 1rem; color: var(--accent); }
+  .card ul { list-style: none; }
+  .card li {
+    padding: 0.4rem 0;
+    font-size: 0.9rem;
+    color: var(--text-dim);
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+  .card li:last-child { border-bottom: none; }
+  .card li b { color: var(--text); }
+
+  /* Tech stack */
+  .tech-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+  }
+  .tech-tag {
+    padding: 0.3rem 0.8rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    border: 1px solid var(--border);
+    background: rgba(56, 189, 248, 0.1);
+    color: var(--accent);
+  }
+  .tech-tag.deepseek { border-color: #4f46e5; color: #a5b4fc; background: rgba(79,70,229,0.1); }
+  .tech-tag.openai { border-color: #10b981; color: #34d399; background: rgba(16,185,129,0.1); }
+  .tech-tag.python { border-color: #f59e0b; color: #fbbf24; background: rgba(245,158,11,0.1); }
+
+  /* Output viewer */
+  .output-section { margin-bottom: 3rem; }
+  .output-section h2 { font-size: 1.3rem; margin-bottom: 1rem; color: var(--accent); }
+  .output-list {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1rem;
+    min-height: 100px;
+  }
+  .output-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.6rem 0.8rem;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    font-size: 0.9rem;
+  }
+  .output-item:last-child { border-bottom: none; }
+  .output-item .name { color: var(--accent); }
+  .output-item .meta { color: var(--text-dim); font-size: 0.8rem; }
+  .output-empty { color: var(--text-dim); text-align: center; padding: 2rem; }
+
+  /* How to run */
+  .run-section { margin-bottom: 2rem; }
+  .run-section h2 { font-size: 1.3rem; margin-bottom: 1rem; color: var(--accent); }
+  .code-block {
+    background: #0c1929;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem;
+    font-family: "JetBrains Mono", "Consolas", monospace;
+    font-size: 0.85rem;
+    overflow-x: auto;
+    margin-bottom: 1rem;
+    color: #e2e8f0;
+  }
+  .code-block .comment { color: #64748b; }
+  .code-block .keyword { color: #c084fc; }
+  .code-block .string { color: #34d399; }
+
+  /* Quick start buttons */
+  .quick-start {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin-top: 1.5rem;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.5rem;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+    border: none;
+    transition: opacity 0.2s;
+  }
+  .btn:hover { opacity: 0.85; }
+  .btn-primary { background: var(--accent); color: #0f172a; }
+  .btn-secondary { background: var(--card); color: var(--text); border: 1px solid var(--border); }
+
+  /* File tree */
+  .file-tree {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1rem 1.5rem;
+    font-family: monospace;
+    font-size: 0.85rem;
+    line-height: 2;
+  }
+  .file-tree .folder { color: var(--accent2); }
+  .file-tree .file { color: var(--text-dim); }
+  .file-tree .highlight { color: var(--green); }
+
+  footer {
+    text-align: center;
+    color: var(--text-dim);
+    font-size: 0.85rem;
+    padding: 2rem 0;
+    border-top: 1px solid var(--border);
+    margin-top: 2rem;
+  }
+  @media (max-width: 768px) {
+    body { padding: 1rem; }
+    header h1 { font-size: 1.5rem; }
+    .pipeline-step { min-width: 120px; }
+    .pipeline-arrow { display: none; }
+    .pipeline-grid { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Header -->
+  <header>
+    <h1>📱 <span>科技数码 AI 内容生产工作流</span></h1>
+    <p>Tech Content AI Pipeline &mdash; 从选题到发布，全自动内容生产</p>
+  </header>
+
+  <!-- Pipeline -->
+  <section class="pipeline">
+    <h2>🔄 工作流管线</h2>
+    <div class="pipeline-grid">
+      <div class="pipeline-step">
+        <div class="icon">📋</div>
+        <h3>选题策划</h3>
+        <div class="module">planner.py</div>
+        <p>DeepSeek 根据主题生成标题、大纲和核心观点</p>
+        <span class="status-dot ready"></span> 就绪
+      </div>
+      <div class="pipeline-arrow">→</div>
+      <div class="pipeline-step">
+        <div class="icon">✍️</div>
+        <h3>内容撰写</h3>
+        <div class="module">writer.py</div>
+        <p>DeepSeek 根据 Brief 生成 300-1500 字完整文章</p>
+        <span class="status-dot ready"></span> 就绪
+      </div>
+      <div class="pipeline-arrow">→</div>
+      <div class="pipeline-step">
+        <div class="icon">🎨</div>
+        <h3>配图生成</h3>
+        <div class="module">illustrator.py</div>
+        <p>DALL-E 3 生成科技风格封面图（可选）</p>
+        <span class="status-dot ready"></span> 就绪
+      </div>
+      <div class="pipeline-arrow">→</div>
+      <div class="pipeline-step">
+        <div class="icon">📤</div>
+        <h3>格式美化</h3>
+        <div class="module">formatter.py</div>
+        <p>适配小红书 / 公众号 / 知乎格式</p>
+        <span class="status-dot ready"></span> 就绪
+      </div>
+      <div class="pipeline-arrow">→</div>
+      <div class="pipeline-step">
+        <div class="icon">💾</div>
+        <h3>导出发布</h3>
+        <div class="module">exporter.py</div>
+        <p>保存为 Markdown 文件，可直接复制发布</p>
+        <span class="status-dot ready"></span> 就绪
+      </div>
+    </div>
+  </section>
+
+  <!-- Info Grid -->
+  <div class="cards-grid">
+    <!-- Content Types -->
+    <div class="card">
+      <h3>📦 支持的内容类型</h3>
+      <ul>
+        <li><b>📱 产品评测</b> &mdash; 800-1200 字深度评测</li>
+        <li><b>⚡ 科技快讯</b> &mdash; 300-500 字资讯速递</li>
+        <li><b>🔧 数码教程</b> &mdash; 600-1000 字实用教程</li>
+        <li><b>📊 行业观察</b> &mdash; 1000-1500 字趋势分析</li>
+      </ul>
+    </div>
+
+    <!-- Platforms -->
+    <div class="card">
+      <h3>📤 支持的发布平台</h3>
+      <ul>
+        <li><b>📕 小红书</b> &mdash; 口语化 + emoji + 标签</li>
+        <li><b>📊 公众号</b> &mdash; 专业推文风格</li>
+        <li><b>💡 知乎</b> &mdash; 专业问答风格</li>
+      </ul>
+    </div>
+
+    <!-- Tech Stack -->
+    <div class="card">
+      <h3>🔧 技术栈</h3>
+      <div class="tech-list">
+        <span class="tech-tag deepseek">DeepSeek Chat</span>
+        <span class="tech-tag openai">DALL-E 3</span>
+        <span class="tech-tag python">Python 3</span>
+        <span class="tech-tag">urllib</span>
+        <span class="tech-tag">Markdown</span>
+      </div>
+      <p style="color:var(--text-dim); font-size:0.85rem; margin-top:0.8rem;">
+        ✅ 零额外依赖，Python 标准库即可运行
+      </p>
+    </div>
+  </div>
+
+  <!-- How to run -->
+  <section class="run-section">
+    <h2>🚀 快速启动</h2>
+    <div class="code-block">
+      <span class="comment"># 1. 设置 API 密钥（PowerShell）</span><br>
+      $env:<span class="keyword">DEEPSEEK_API_KEY</span> = <span class="string">"sk-你的密钥"</span><br>
+      $env:<span class="keyword">OPENAI_API_KEY</span>   = <span class="string">"sk-你的密钥"</span>  <span class="comment"># 可选</span><br><br>
+      <span class="comment"># 2. 启动工作流</span><br>
+      python workflow\main.py<br><br>
+      <span class="comment"># 或者双击 start.bat</span>
+    </div>
+    <div class="quick-start">
+      <a class="btn btn-primary" href="../start.bat" download>⬇️ 下载启动脚本</a>
+      <a class="btn btn-secondary" href="../README.md">📖 查看完整文档</a>
+    </div>
+  </section>
+
+  <!-- Output viewer placeholder -->
+  <section class="output-section">
+    <h2>📂 已生成的内容</h2>
+    <div class="output-list" id="output-list">
+      <div class="output-empty">运行工作流后，这里会显示生成的文章 ✨</div>
+    </div>
+  </section>
+
+  <!-- File structure -->
+  <section class="run-section">
+    <h2>📁 项目结构</h2>
+    <div class="file-tree">
+      <div class="folder">📁 作业4/</div>
+      <div class="folder">  ├── 📁 workflow/</div>
+      <div class="file">  │   ├── 📄 main.py          <span class="highlight">← 主入口</span></div>
+      <div class="file">  │   ├── 📄 config.py         ← 配置管理</div>
+      <div class="file">  │   ├── 📄 planner.py        ← 选题策划</div>
+      <div class="file">  │   ├── 📄 writer.py         ← 内容撰写</div>
+      <div class="file">  │   ├── 📄 illustrator.py    ← 配图生成</div>
+      <div class="file">  │   ├── 📄 formatter.py      ← 格式美化</div>
+      <div class="file">  │   ├── 📄 exporter.py       ← 导出模块</div>
+      <div class="file">  │   └── 📄 llm_client.py    ← API 通信</div>
+      <div class="folder">  ├── 📁 output/</div>
+      <div class="file">  │   ├── 📁 articles/         <span class="highlight">← 生成的文章</span></div>
+      <div class="file">  │   └── 📁 images/           <span class="highlight">← 生成的配图</span></div>
+      <div class="folder">  ├── 📁 dashboard/</div>
+      <div class="file">  │   └── 📄 index.html        <span class="highlight">← 就是这个页面</span></div>
+      <div class="file">  ├── 📄 start.bat            ← 一键启动</div>
+      <div class="file">  └── 📄 README.md            ← 使用说明</div>
+    </div>
+  </section>
+
+  <footer>
+    📱 科技数码 AI 内容生产工作流 &mdash; 完成作业用
+  </footer>
+
+</div>
+
+<script>
+// 加载已生成的文章列表
+async function loadArticles() {
+  try {
+    const resp = await fetch('/api/articles');
+    if (!resp.ok) throw new Error('API not available');
+    const data = await resp.json();
+    const list = document.getElementById('output-list');
+    if (data.length === 0) {
+      list.innerHTML = '<div class="output-empty">📭 还没有生成内容，运行工作流试试</div>';
+      return;
+    }
+    list.innerHTML = data.map(a => `
+      <div class="output-item">
+        <span class="name">📄 ${a.name}</span>
+        <span class="meta">${a.modified} | ${a.size} B</span>
+      </div>
+    `).join('');
+  } catch(e) {
+    // 通过本地文件系统打开时不报错
+    document.getElementById('output-list').innerHTML = '<div class="output-empty">💡 运行工作流后，打开 output/articles/ 文件夹查看生成的内容</div>';
+  }
+}
+loadArticles();
+</script>
+
+</body>
+</html>

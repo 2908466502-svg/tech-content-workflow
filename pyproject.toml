@@ -1,0 +1,12 @@
+[tool.poetry]
+name = "tech-content-workflow"
+version = "1.0.0"
+description = "科技数码 AI 内容生产工作流"
+
+[tool.poetry.dependencies]
+python = "^3.9"
+streamlit = "^1.28"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
